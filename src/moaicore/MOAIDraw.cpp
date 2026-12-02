@@ -1908,6 +1908,31 @@ void MOAIDraw::DrawBeveledCorner(float x0, float y0, float x1, float y1, float x
 }
 
 //----------------------------------------------------------------//
+// Removes consecutive repeated points from a flat x,y vertex array and returns the new
+// float count. When closed is true, a last point equal to the first one is removed too.
+// The beveled line functions skip zero-length segments, and skipping the first one left
+// the corner variables of the next segment uninitialized, drawing stray triangles.
+static int CompactRepeatedPoints ( USLeanArray < float >& vertexArray, int counter, bool closed ) {
+
+	int count = counter - ( counter % 2 );
+	int write = 0;
+	for ( int read = 0; read < count; read += 2 ) {
+		float x = vertexArray [ read ];
+		float y = vertexArray [ read + 1 ];
+		if ( write > 0 && vertexArray [ write - 2 ] == x && vertexArray [ write - 1 ] == y ) continue;
+		vertexArray [ write ] = x;
+		vertexArray [ write + 1 ] = y;
+		write += 2;
+	}
+	if ( closed ) {
+		while ( write > 2 && vertexArray [ write - 2 ] == vertexArray [ 0 ] && vertexArray [ write - 1 ] == vertexArray [ 1 ]) {
+			write -= 2;
+		}
+	}
+	return write;
+}
+
+//----------------------------------------------------------------//
 void MOAIDraw::DrawBeveledLineLoop(lua_State *L, float lineWidth, float blurMargin){
 	MOAIGfxDevice& gfxDevice = MOAIGfxDevice::Get ();
 	MOAILuaState state ( L );
@@ -1957,6 +1982,9 @@ void MOAIDraw::DrawBeveledLineLoop(lua_State *L, float lineWidth, float blurMarg
 		++counter;
 		lua_pop(L, 1);
 	}
+	
+	counter = CompactRepeatedPoints ( vertexArray, counter, true );
+	if ( counter < 4 ) return;
 	
 	// get pen color
 	USColorVec penColor = gfxDevice.GetPenColor();
@@ -2314,6 +2342,9 @@ void MOAIDraw::DrawBeveledLines(lua_State *L, float lineWidth, float blurMargin)
 		++counter;
 		lua_pop(L, 1);
 	}
+	
+	counter = CompactRepeatedPoints ( vertexArray, counter, false );
+	if ( counter < 6 ) return;
 	
 	// the b variables are the blur boundary counterparts of the r variables
 	USVec2D segment1BlurNW, segment1BlurNE, segment1BlurSW, segment1BlurSE;
