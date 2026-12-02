@@ -1,10 +1,10 @@
 // swift-tools-version:5.9
 import PackageDescription
 
-let release = "v2.0.10"
+let release = "v2.0.11"
 let checksums: [String: String] = [
-    "MoaiSDK-Debug": "5af8959a1f7614e3853af3e930bf853bb043a1cd7a258942e2b88a679159602f",
-    "MoaiSDK-Release": "cba4784e802016cd3ad78a1859ad459fd7e7236757c469efaa57d1f157eafed1",
+    "MoaiSDK-Debug": "6b91f98142ff51922ae01693565a6f82f288fcd0edaee4c3a05d89934b223909",
+    "MoaiSDK-Release": "eae2aee0ab621b3b650ea2810fa5ef50c04a8ea18de371a1d0fa10ee187aed8d",
 ]
 
 let package = Package(
